@@ -46,9 +46,12 @@ enum Command {
         /// ピッチ変更（半音）。+12 で 1 オクターブ上
         #[arg(short = 'p', long, default_value_t = 0.0)]
         pitch: f32,
-        /// 出力フォルダ（既定: 入力と同じ場所）
-        #[arg(short = 'o', long)]
+        /// 出力フォルダ（既定: 入力と同じ場所）。ファイル名は <元名>_<モデル>.wav
+        #[arg(short = 'o', long, conflicts_with = "output")]
         out_dir: Option<PathBuf>,
+        /// 出力ファイル名を直接指定する（入力が 1 つのときだけ使える。-o とは併用不可）
+        #[arg(short = 'O', long)]
+        output: Option<PathBuf>,
         /// 推論デバイス: cpu / directml（Windows） / coreml（macOS）
         #[arg(long, default_value = "cpu")]
         device: String,
@@ -111,6 +114,7 @@ fn main() -> Result<()> {
             model,
             pitch,
             out_dir,
+            output,
             device,
             output_sr,
             rms_mix_rate,
@@ -119,6 +123,12 @@ fn main() -> Result<()> {
             seed,
             overwrite,
         } => {
+            if output.is_some() && inputs.len() != 1 {
+                anyhow::bail!(
+                    "--output は入力が 1 つのときだけ使えます（{} 個指定されています）。複数なら -o で出力フォルダを指定してください。",
+                    inputs.len()
+                );
+            }
             let voice = Voice::parse(&home, &model).with_context(|| {
                 format!("不明な声モデル: {model}（`boin models` で一覧を確認）")
             })?;
@@ -136,6 +146,7 @@ fn main() -> Result<()> {
                 &home,
                 &inputs,
                 out_dir.as_deref(),
+                output.as_deref(),
                 device,
                 lite,
                 threads,
@@ -201,6 +212,7 @@ fn convert(
     home: &Home,
     inputs: &[PathBuf],
     out_dir: Option<&Path>,
+    output_file: Option<&Path>,
     device: Device,
     lite: bool,
     threads: Option<usize>,
@@ -232,7 +244,10 @@ fn convert(
             failures += 1;
             continue;
         }
-        let output = output_path(input, out_dir, &opts.voice);
+        let output = match output_file {
+            Some(p) => p.to_path_buf(),
+            None => output_path(input, out_dir, &opts.voice),
+        };
         if output.exists() && !overwrite {
             eprintln!(
                 "スキップ（既に存在。--overwrite で上書き）: {}",

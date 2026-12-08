@@ -89,13 +89,14 @@ Windows 版は `onnxruntime.dll` を実行時に読み込みます。exe と同�
 boin.exe setup                       # 初回準備（基盤モデル DL + 5 モデルの ONNX 変換）
 boin.exe convert input.wav           # 既定: さらさら、入力と同じ場所に input_sarasara.wav
 boin.exe convert *.mp3 -m howatto -o out\   # 一括変換、出力先指定
+boin.exe convert input.wav -O result.wav      # 出力ファイル名を直接指定（入力 1 つのとき）
 boin.exe convert in.wav --device directml --output-sr 48000 --overwrite
 boin.exe models                      # 準備状況
 boin.exe doctor                      # 環境診断（ONNX Runtime、デバイス、SHA-256）
 boin.exe inspect models\V2-AISO-SARASARA.onnx   # ONNX の入出力表示
 ```
 
-主なオプション: `-m/--model`（sarasara/howatto/kakkoii/sittori/syakitto）、`-o/--out-dir`、`--device cpu|directml|coreml`、`--output-sr`、`--rms-mix-rate 0〜1`（入力の音量エンベロープを混ぜる）、`--lite`（int8 量子化版 ContentVec、約 95MB）、`--threads`、`--seed`。
+主なオプション: `-m/--model`（sarasara/howatto/kakkoii/sittori/syakitto）、`-o/--out-dir`、`-O/--output`（出力ファイル名を直接指定、入力 1 つのとき）、`--device cpu|directml|coreml`、`--output-sr`、`--rms-mix-rate 0〜1`（入力の音量エンベロープを混ぜる）、`--lite`（int8 量子化版 ContentVec、約 95MB）、`--threads`、`--seed`。
 
 ## 追加モデル（自前で学習した .pth）
 
