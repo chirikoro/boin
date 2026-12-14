@@ -43,8 +43,13 @@ enum Command {
         /// 声モデル: sarasara / howatto / kakkoii / sittori / syakitto、または models/ に置いた追加 .pth のファイル名
         #[arg(short = 'm', long, default_value = "sarasara")]
         model: String,
-        /// ピッチ変更（半音）。+12 で 1 オクターブ上
-        #[arg(short = 'p', long, default_value_t = 0.0)]
+        /// ピッチ変更（半音）。+12 で 1 オクターブ上、-12 で 1 オクターブ下
+        #[arg(
+            short = 'p',
+            long,
+            default_value_t = 0.0,
+            allow_negative_numbers = true
+        )]
         pitch: f32,
         /// 出力フォルダ（既定: 入力と同じ場所）。ファイル名は <元名>_<モデル>.wav
         #[arg(short = 'o', long, conflicts_with = "output")]
